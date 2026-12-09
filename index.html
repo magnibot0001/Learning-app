@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learnia</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0E7A4F">
+<style>
+:root{--bg:#F3F7F4;--card:#fff;--tx:#0F2A1F;--mut:#3F5548;--bd:#BFD1C6;--ac:#0E7A4F;--onac:#fff;--er:#B3261E}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1713;--card:#16241D;--tx:#E8F2EC;--mut:#A6BCAF;--bd:#2B4036;--ac:#2FB37A;--onac:#04140C;--er:#FF8A80}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:10px}
+header b{font-size:1.15rem}
+.hbtns{display:flex;gap:8px}
+#install[hidden]{display:none}
+.icon{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 16px;font-weight:600;color:var(--mut)}
+.chip:empty{display:none}
+.rep{background:none;border:0;color:var(--mut);font-size:.78rem;min-height:36px;padding:4px 0;cursor:pointer;text-decoration:underline}
+.pl{font-size:.85rem;margin:16px 0}.pl a{color:var(--mut)}
+.planbar[hidden]{display:none}
+.planbar{display:block;width:calc(100% - 32px);margin:0 16px 4px;min-height:40px;padding:0 14px;text-align:left;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.9rem;cursor:pointer}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:calc(100% - 32px);max-width:420px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 6px;font-size:1.25rem}dialog p{margin:0 0 12px;color:var(--mut)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}
+.pay{min-height:44px;min-width:110px;border-radius:12px;border:0;background:var(--ac);color:var(--onac);font-weight:700;cursor:pointer}
+.cur{display:flex;gap:8px;margin:0 0 8px}.cur button{flex:1}.cur .on{background:var(--ac);color:var(--onac)}
+button,textarea{font:inherit}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.ghost:disabled{opacity:.5}
+main{flex:1;overflow-y:auto;padding:8px 16px}
+h1{font-size:1.9rem;line-height:1.15;margin:16px 0 8px}
+#home p{color:var(--mut);margin:0 0 20px}
+#topics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#topics button{min-height:76px;padding:12px;text-align:left;font-weight:600;line-height:1.3;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+#log{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+.m.user{align-self:flex-end;background:var(--ac);color:var(--onac);border-bottom-right-radius:4px}
+.m.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.m code{background:rgba(127,127,127,.18);padding:1px 5px;border-radius:5px;font-size:.9em}
+.m pre{background:rgba(127,127,127,.18);padding:10px;border-radius:10px;overflow-x:auto;margin:8px 0}
+.m pre code{background:none;padding:0}
+#vbar{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;padding:0 16px;font-size:.8rem;color:var(--mut)}
+#vbar label{display:flex;align-items:center;gap:6px;min-height:34px}
+#vbar select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:5px;font:inherit}
+#mic{width:52px;height:52px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#mic.on{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+footer{display:flex;gap:8px;align-items:flex-end;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+textarea{flex:1;min-width:0;max-height:140px;resize:none;padding:13px 16px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#go{width:52px;height:52px;border-radius:14px;border:0;background:var(--ac);color:var(--onac);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#toast{display:none;position:fixed;left:16px;right:16px;bottom:96px;max-width:600px;margin:auto;background:var(--er);color:#fff;padding:12px 14px;border-radius:12px}
+@media(prefers-color-scheme:dark){#toast{color:#2B0A08}}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="brand"><svg viewBox="0 0 512 512" width="38" height="38" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0E7A4F"/><rect x="72" y="212" width="368" height="176" rx="62" fill="#fff"/><path d="M130 380L130 450L208 384Z" fill="#fff"/><circle cx="168" cy="300" r="24" fill="#0E7A4F"/><circle cx="256" cy="300" r="24" fill="#0E7A4F"/><circle cx="344" cy="300" r="24" fill="#0E7A4F"/><path d="M172 150V206Q256 244 340 206V150L256 190Z" fill="#C98F0F"/><polygon points="256,62 412,126 256,190 100,126" fill="#F2B632"/><line x1="412" y1="126" x2="412" y2="198" stroke="#F2B632" stroke-width="9" stroke-linecap="round"/><circle cx="412" cy="208" r="13" fill="#F2B632"/></svg><b id="name"></b></div><div class="hbtns"><button id="install" class="ghost" hidden>Install</button><button id="share" class="ghost icon" aria-label="Share this app"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button id="new" class="ghost">New chat</button></div></header>
+  <button id="plan" class="planbar"></button>
+  <main id="main">
+    <section id="home">
+      <h1>What do you need help with today?</h1>
+      <p>Your friendly teacher for NECO and everything else. Ask in your own words.</p>
+      <div id="streak" class="chip"></div>
+      <div id="topics"></div>
+      <p class="pl"><a href="/privacy.html">Privacy policy</a></p>
+    </section>
+    <section id="log" aria-live="polite"></section>
+  </main>
+  <div id="vbar">
+    <label>Voice language
+      <select id="lang"><option value="en-NG">English (Nigeria)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="ha-NG">Hausa</option><option value="yo-NG">Yoruba</option><option value="ig-NG">Igbo</option></select>
+    </label>
+    <label><input type="checkbox" id="auto" checked> Send when I stop talking</label>
+    <label><input type="checkbox" id="tts"> Read answers aloud</label>
+  </div>
+  <footer>
+    <textarea id="q" rows="1" aria-label="Type your question" placeholder="Ask anything..."></textarea>
+    <button id="mic" aria-label="Speak your question" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="go" aria-label="Send"></button>
+  </footer>
+</div>
+<dialog id="sheet"><div id="sheetbody"></div><div class="row"><button id="sheetclose" class="ghost">Close</button></div></dialog>
+<div id="toast" role="alert"></div>
+<script>
+const APP_NAME = 'Learnia';
+const TOPICS = [
+  ['Quiz me, game style', 'Let us play a fun quiz. Ask me which subject I want, then ask one question at a time, keep my score, cheer me on and give me a hint when I am wrong.'],
+  ['Study for NECO, WAEC or JAMB', 'Help me prepare for my exam. Ask me which subject and topic to start with.'],
+  ['Tell me a story', 'Tell me a story. Ask me what kind I like: funny, adventure, folktale or mystery.'],
+  ['Riddles and word games', 'Let us play riddles and word games. Start with an easy riddle.'],
+  ['Write a letter, CV or message', 'Help me write something. Ask me what it is for and who will read it.'],
+  ['Plan a small business', 'Help me plan a small business. Ask me about my idea and my budget.'],
+  ['Fix or write code', 'Help me with code. Ask me what I am building and which language I use.'],
+  ['Money, cooking, travel and daily life', 'I have an everyday question. Ask me what I need help with.']
+];
+const SEND = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const STOP = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const $ = s => document.querySelector(s);
+let msgs = [], busy = false, ctl = null;
+try{ msgs = JSON.parse(localStorage.getItem('chat') || '[]'); }catch(e){}
+
+function esc(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function md(t){
+  return t.split('```').map((p, i) => i % 2
+    ? '<pre><code>' + esc(p.replace(/^\w*\n/, '')) + '</code></pre>'
+    : esc(p).replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>')
+  ).join('');
+}
+function save(){ try{ localStorage.setItem('chat', JSON.stringify(msgs.slice(-40))); }catch(e){} }
+function toast(t, ok){ const e = $('#toast'); e.style.background = ok ? 'var(--ac)' : ''; e.style.color = ok ? 'var(--onac)' : ''; e.textContent = t; e.style.display = 'block'; setTimeout(() => { e.style.display = 'none'; }, 6000); }
+function scroll(){ const m = $('#main'); m.scrollTop = m.scrollHeight; }
+function setBusy(b){ busy = b; $('#go').innerHTML = b ? STOP : SEND; $('#go').setAttribute('aria-label', b ? 'Stop' : 'Send'); $('#new').disabled = b; }
+
+function render(){
+  $('#home').style.display = msgs.length ? 'none' : 'block';
+  $('#log').innerHTML = msgs.map((m, i) => '<div class="m ' + m.role + '">' + (m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : (m.content ? md(m.content) + '<div><button class="rep" data-i="' + i + '">Report this answer</button></div>' : '...')) + '</div>').join('');
+  scroll();
+}
+
+async function stream(r, a, el){
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for(;;){
+    const {done, value} = await rd.read(); if(done) break;
+    buf += dec.decode(value, {stream: true});
+    let i;
+    while((i = buf.indexOf('\n')) >= 0){
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if(!line.startsWith('data:')) continue;
+      let ev; try{ ev = JSON.parse(line.slice(5)); }catch(x){ continue; }
+      if(ev.type === 'error') throw new Error('The AI service had a problem. Please try again.');
+      if(ev.type === 'content_block_delta' && ev.delta && ev.delta.text){ a.content += ev.delta.text; el.innerHTML = md(a.content); scroll(); }
+    }
+  }
+}
+
+async function ask(text){
+  if(!usage().ok){ openSheet('limit'); return; }
+  let counted = false;
+  if(LIMITS_ON && !isPremium() && trialLeft() === 0){ roll(); U.wCount = (U.wCount || 0) + 1; saveU(); counted = true; }
+  stopSay(); bumpStreak(); msgs.push({role: 'user', content: text}, {role: 'assistant', content: ''});
+  save(); render(); setBusy(true);
+  const a = msgs[msgs.length - 1], el = $('#log').lastElementChild;
+  ctl = new AbortController();
+  let err = '';
+  try{
+    for(let t = 0; t < 2; t++){
+      const r = await fetch('/api/chat', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({messages: msgs.slice(0, -1), code: localStorage.getItem('code') || ''}), signal: ctl.signal});
+      if(r.status === 401 && t === 0){ const c = prompt('Enter the access code'); if(c){ localStorage.setItem('code', c.trim()); continue; } throw new Error('An access code is needed to use this app.'); }
+      if(r.status === 401) throw new Error('That access code is not correct.');
+      if(!r.ok){ let e = {}; try{ e = await r.json(); }catch(x){} throw new Error(e.error || 'Something went wrong. Please try again.'); }
+      await stream(r, a, el); break;
+    }
+  }catch(e){
+    if(e.name !== 'AbortError') err = e.message === 'Failed to fetch' ? 'No internet connection. Please check it and try again.' : e.message;
+  }
+  if(!a.content){ msgs.length -= 2; $('#q').value = text; if(counted){ U.wCount = Math.max(0, (U.wCount || 1) - 1); saveU(); } }
+  if(err) toast(err);
+  setBusy(false); save(); render();
+  showPlan();
+  if(a.content && !err) say(a.content);
+}
+
+function sendNow(){
+  if(busy){ if(ctl) ctl.abort(); return; }
+  const t = $('#q').value.trim(); if(!t) return;
+  if(!usage().ok){ openSheet('limit'); return; }
+  $('#q').value = ''; $('#q').style.height = 'auto'; ask(t);
+}
+
+$('#name').textContent = APP_NAME; document.title = APP_NAME;
+$('#topics').innerHTML = TOPICS.map((t, i) => '<button data-i="' + i + '">' + esc(t[0]) + '</button>').join('');
+$('#topics').onclick = e => { const b = e.target.closest('button'); if(b && !busy) ask(TOPICS[b.dataset.i][1]); };
+$('#go').onclick = sendNow;
+$('#new').onclick = () => { stopSay(); msgs = []; save(); render(); };
+$('#q').oninput = e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; };
+$('#q').onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches){ e.preventDefault(); sendNow(); } };
+let prefs = {lang: 'en-NG', auto: true, tts: false};
+try{ Object.assign(prefs, JSON.parse(localStorage.getItem('prefs') || '{}')); }catch(e){}
+$('#lang').value = prefs.lang; $('#auto').checked = prefs.auto; $('#tts').checked = prefs.tts;
+function stopSay(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+['#lang', '#auto', '#tts'].forEach(s => { $(s).onchange = () => {
+  prefs = {lang: $('#lang').value, auto: $('#auto').checked, tts: $('#tts').checked};
+  try{ localStorage.setItem('prefs', JSON.stringify(prefs)); }catch(e){}
+  if(!$('#tts').checked) stopSay();
+}; });
+function say(t){
+  if(!$('#tts').checked || !window.speechSynthesis) return;
+  stopSay();
+  t.replace(/[*#`_>]/g, '').split(/(?<=[.!?])\s+/).filter(Boolean).forEach(p => {
+    const u = new SpeechSynthesisUtterance(p); u.lang = $('#lang').value; speechSynthesis.speak(u);
+  });
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function micUI(on){
+  listening = on; $('#mic').classList.toggle('on', on); $('#mic').setAttribute('aria-pressed', on);
+  $('#q').placeholder = on ? 'Listening... speak now' : 'Ask anything...';
+}
+function toggleMic(){
+  if(!SR){ toast('Voice input does not work in this browser. Try Chrome, or use the microphone key on your phone keyboard.'); return; }
+  if(listening){ rec.stop(); return; }
+  if(busy) return;
+  stopSay();
+  rec = new SR(); rec.lang = $('#lang').value; rec.interimResults = true; rec.continuous = false;
+  const base = $('#q').value.trim(); let fin = '', failed = false;
+  rec.onstart = () => micUI(true);
+  rec.onresult = e => {
+    let tmp = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) fin += t + ' '; else tmp += t;
+    }
+    $('#q').value = (base + ' ' + fin + tmp).trim();
+    $('#q').dispatchEvent(new Event('input'));
+  };
+  rec.onerror = e => {
+    failed = true;
+    const m = {'not-allowed': 'Please allow the microphone so the app can hear you.', 'service-not-allowed': 'Please allow the microphone so the app can hear you.', 'no-speech': 'I did not hear anything. Tap the microphone and try again.', 'language-not-supported': 'This voice language is not supported here. Try English.', 'network': 'Voice needs internet. Please check your connection.'};
+    if(e.error !== 'aborted') toast(m[e.error] || 'Voice problem: ' + e.error);
+  };
+  rec.onend = () => { micUI(false); if(!failed && $('#q').value.trim() && $('#auto').checked && !busy) sendNow(); };
+  try{ rec.start(); }catch(e){ micUI(false); }
+}
+$('#mic').onclick = toggleMic;
+
+const TRIAL_DAYS = 14, FREE_PER_DAY = 20, DAY = 864e5;
+const LIMITS_ON = false; // turn on later, with payments: gives the 14-day trial and then 20 questions a day
+const PAYMENTS_ON = false; // change to true when payments are connected
+// Prices. Put each Paystack or Flutterwave payment link in link (naira) and linkUsd (dollar). Fill usd to switch dollar prices on.
+const PLANS = [
+  {id: 'm1', label: '1 month', ngn: 500, usd: null, link: '', linkUsd: ''},
+  {id: 'm3', label: '3 months', ngn: 1000, usd: null, link: '', linkUsd: ''},
+  {id: 'm8', label: '8 months', ngn: 5000, usd: null, link: '', linkUsd: ''},
+  {id: 'y1', label: '1 year', ngn: 12000, usd: null, link: '', linkUsd: ''}
+];
+let U = {};
+try{ U = JSON.parse(localStorage.getItem('usage') || '{}'); }catch(e){}
+if(LIMITS_ON && !U.start) U.start = Date.now();
+function saveU(){ try{ localStorage.setItem('usage', JSON.stringify(U)); }catch(e){} }
+saveU();
+const isPremium = () => (U.premiumUntil || 0) > Date.now();
+const trialLeft = () => Math.max(0, Math.ceil((U.start + TRIAL_DAYS * DAY - Date.now()) / DAY));
+function roll(){ if(!U.wStart || Date.now() - U.wStart >= DAY){ U.wStart = Date.now(); U.wCount = 0; saveU(); } }
+function usage(){
+  if(!LIMITS_ON) return {ok: true, text: ''};
+  if(isPremium()) return {ok: true, text: 'Premium until ' + new Date(U.premiumUntil).toLocaleDateString()};
+  const d = trialLeft();
+  if(d > 0) return {ok: true, text: 'Free trial: ' + d + (d === 1 ? ' day' : ' days') + ' left.' + (PAYMENTS_ON ? ' Tap to upgrade.' : '')};
+  roll();
+  const left = Math.max(0, FREE_PER_DAY - (U.wCount || 0));
+  return {ok: left > 0, left, text: 'Free plan: ' + left + ' of ' + FREE_PER_DAY + ' questions left today.' + (PAYMENTS_ON ? ' Tap to upgrade.' : '')};
+}
+function untilReset(){
+  const t = Math.ceil(Math.max(0, (U.wStart || Date.now()) + DAY - Date.now()) / 6e4);
+  return 'in ' + Math.floor(t / 60) + ' h ' + (t % 60) + ' min';
+}
+let cur = 'NGN', lastWhy = 'upgrade';
+const hasUsd = () => PLANS.every(p => p.usd != null);
+const money = p => (cur === 'USD' && hasUsd()) ? '$' + p.usd : '\u20A6' + p.ngn.toLocaleString();
+function showPlan(){ const t = usage().text; $('#plan').textContent = t; $('#plan').hidden = !t; }
+function openSheet(why){
+  lastWhy = why;
+  if(!PAYMENTS_ON){
+    const soon = ' Premium with unlimited questions is coming soon.';
+    const h = why === 'limit' ? 'You have used your ' + FREE_PER_DAY + ' free questions for now.' : why === 'ended' ? 'Your free trial is over.' : 'Premium is coming soon';
+    const t = why === 'limit' ? 'They come back ' + untilReset() + '.' + soon : why === 'ended' ? 'You can keep using the free plan with ' + FREE_PER_DAY + ' questions a day.' + soon : 'For now you can use the free plan. Thank you for trying the app!';
+    $('#sheetbody').innerHTML = '<h2>' + h + '</h2><p>' + t + '</p>';
+    if(!$('#sheet').open) $('#sheet').showModal();
+    return;
+  }
+  const head = why === 'limit' ? 'You have used your ' + FREE_PER_DAY + ' free questions for now.' : why === 'ended' ? 'Your free trial is over.' : 'Upgrade to Premium';
+  const sub = why === 'limit' ? 'Your questions come back ' + untilReset() + ', or go Premium for unlimited questions.' : 'Go Premium for unlimited questions, or keep the free plan with ' + FREE_PER_DAY + ' questions a day.';
+  $('#sheetbody').innerHTML = '<h2>' + head + '</h2><p>' + sub + '</p>' +
+    (hasUsd() ? '<div class="cur"><button class="ghost' + (cur === 'NGN' ? ' on' : '') + '" data-cur="NGN">Naira</button><button class="ghost' + (cur === 'USD' ? ' on' : '') + '" data-cur="USD">Dollar</button></div>' : '') +
+    PLANS.map(p => '<div class="prow"><b>' + p.label + '</b><button class="pay" data-id="' + p.id + '">' + money(p) + '</button></div>').join('');
+  if(!$('#sheet').open) $('#sheet').showModal();
+}
+$('#sheetbody').onclick = e => {
+  const c = e.target.closest('[data-cur]');
+  if(c){ cur = c.dataset.cur; openSheet(lastWhy); return; }
+  const b = e.target.closest('.pay'); if(!b) return;
+  const p = PLANS.find(x => x.id === b.dataset.id), link = (cur === 'USD' && hasUsd()) ? p.linkUsd : p.link;
+  if(link) window.open(link, '_blank', 'noopener'); else toast('Payments are not connected yet. Premium is coming soon.', true);
+};
+$('#sheetclose').onclick = () => $('#sheet').close();
+$('#plan').onclick = () => openSheet('upgrade');
+const FLAME = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2B632"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
+function showStreak(){ let s = {}; try{ s = JSON.parse(localStorage.getItem('streak') || '{}'); }catch(e){} $('#streak').innerHTML = s.n ? FLAME + ' ' + s.n + ' day streak' : ''; }
+function bumpStreak(){
+  let s = {}; try{ s = JSON.parse(localStorage.getItem('streak') || '{}'); }catch(e){}
+  const t = new Date().toISOString().slice(0, 10), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  if(s.last !== t){ s = {last: t, n: s.last === y ? (s.n || 0) + 1 : 1}; try{ localStorage.setItem('streak', JSON.stringify(s)); }catch(e){} }
+  showStreak();
+}
+$('#share').onclick = async () => {
+  const url = location.origin, text = APP_NAME + ': your friendly AI teacher. Try it free.';
+  if(navigator.share){ try{ await navigator.share({title: APP_NAME, text, url}); }catch(e){} return; }
+  try{ await navigator.clipboard.writeText(url); toast('Link copied. Paste it in WhatsApp or Telegram.', true); }catch(e){ toast(url, true); }
+};
+let dip = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; $('#install').hidden = false; });
+addEventListener('appinstalled', () => { $('#install').hidden = true; });
+$('#install').onclick = async () => { if(!dip) return; dip.prompt(); try{ await dip.userChoice; }catch(e){} dip = null; $('#install').hidden = true; };
+$('#log').onclick = async e => {
+  const b = e.target.closest('.rep'); if(!b) return;
+  const i = +b.dataset.i;
+  if(!confirm('Report this answer as harmful, wrong or not suitable?')) return;
+  try{
+    await fetch('/api/report', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({answer: (msgs[i] || {}).content || '', question: (msgs[i - 1] || {}).content || ''})});
+    toast('Thank you. Your report was sent and we will review it.', true);
+  }catch(err){ toast('Could not send the report. Please check your internet.'); }
+};
+if('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+showStreak();
+showPlan();
+if(LIMITS_ON && !isPremium() && trialLeft() === 0 && !U.endShown){ U.endShown = 1; saveU(); setTimeout(() => openSheet('ended'), 700); }
+setBusy(false); render();
+</script>
+</body>
+</html>

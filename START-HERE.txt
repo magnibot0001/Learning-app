@@ -1,0 +1,35 @@
+LEARNIA APP - START HERE (do these in order)
+
+1. GET A FREE AI KEY (no payment needed to start)
+   Go to aistudio.google.com/apikey, sign in with a Google account, and create an API key.
+   The free plan has limits on how many messages per minute and per day, and Google may use free messages to improve its products.
+   (Paid option later: console.anthropic.com, add credit, create a key, set a spending limit.)
+
+2. UNZIP THE FILES
+   Open the zip in your phone's Files app and tap Extract.
+
+3. GITHUB
+   Make a free account at github.com and create a new repository.
+   Upload these files in the main folder: index.html, sw.js, vercel.json, manifest.webmanifest, privacy.html,
+   logo.png, logo.svg, icon-192.png, icon-512.png, icon-maskable-512.png.
+   For the api folder: tap Add file > Create new file, type  api/chat.js  as the name, paste the contents, commit.
+   Do the same for  api/report.js.
+
+4. VERCEL
+   Go to vercel.com, sign in with GitHub, tap Add New > Project, pick your repository.
+   Before Deploy, open Environment Variables and add (no access code is needed, the app is public):
+     GEMINI_API_KEY = your free key
+     PROVIDER = gemini
+   If it says the model was not accepted, add GEMINI_MODEL and type a free model name shown in Google AI Studio.
+   Tap Deploy. You get a link ending in .vercel.app.
+
+5. TEST ON YOUR PHONE
+   Open the link in Chrome, ask questions, try the microphone, tap Share, tap Install.
+
+6. FILL IN THE BLANKS
+   Edit privacy.html on GitHub and replace [YOUR EMAIL] and [DATE].
+   Decide the final app name (it is set in index.html: APP_NAME, manifest.webmanifest, api/chat.js).
+
+7. LATER: PLAY STORE
+   pwabuilder.com > enter your link > Package for stores > Android.
+   Then Google Play Console: listing, privacy link, forms, closed test (12 testers, 14 days), then production.
