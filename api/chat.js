@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
   let up;
   try{
     if(useGemini){
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+      const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-latest';
       up = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {
         method: 'POST',
         headers: {'content-type': 'application/json', 'x-goog-api-key': key},
